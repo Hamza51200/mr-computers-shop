@@ -5,7 +5,8 @@ const { DatabaseSync } = require('node:sqlite');
 const PDFDocument = require('pdfkit');
 
 const ROOT = __dirname;
-const DATA_DIR = path.join(ROOT, 'data');
+const ON_VERCEL = Boolean(process.env.VERCEL);
+const DATA_DIR = ON_VERCEL ? '/tmp' : path.join(ROOT, 'data');
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const db = new DatabaseSync(process.env.SHOP_DB || path.join(DATA_DIR, 'mr-computers.db'));
@@ -1018,7 +1019,11 @@ app.get('/api/backup', wrap((req, res) => {
 app.use('/api', (req, res) => res.status(404).json({ error: 'API route not found.' }));
 app.use(express.static(path.join(ROOT, 'public')));
 
-const PORT = Number(process.env.PORT) || 3000;
-app.listen(PORT, '127.0.0.1', () => {
-  console.log(`M.R Computers running at http://127.0.0.1:${PORT}`);
-});
+module.exports = app;
+
+if (require.main === module) {
+  const PORT = Number(process.env.PORT) || 3000;
+  app.listen(PORT, '127.0.0.1', () => {
+    console.log(`M.R Computers running at http://127.0.0.1:${PORT}`);
+  });
+}
