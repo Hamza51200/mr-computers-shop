@@ -1016,6 +1016,7 @@ app.get('/api/backup', wrap((req, res) => {
   res.send(JSON.stringify(payload, null, 2));
 }));
 
+app.get('/favicon.ico', (req, res) => res.redirect(301, '/favicon.svg'));
 app.use('/api', (req, res) => res.status(404).json({ error: 'API route not found.' }));
 app.use(express.static(path.join(ROOT, 'public')));
 
